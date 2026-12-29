@@ -130,8 +130,6 @@ COMMON=(
     --db-name "$DB"
     --no-ssh
     --concurrency 10n
-    --key-count 15
-    --max-writes-per-key 16
     --max-txn-length 4
     --time-limit 600
     --rate 1500
@@ -141,10 +139,16 @@ COMMON=(
     --nemesis-rest-duration 60
 )
 
-# ── 6 test configurations ─────────────────────────────────────────────────────
+TABLE_ONLY=(
+    "${COMMON[@]}"
+    --key-count 15
+    --max-writes-per-key 16
+)
+
+# ── 7 test configurations ─────────────────────────────────────────────────────
 
 run_test ydb-serializable "ydb-serializable (row)" \
-    "${COMMON[@]}" \
+    "${TABLE_ONLY[@]}" \
     --model ydb-serializable \
     --with-opindex \
     --batch-single-ops \
@@ -153,7 +157,7 @@ run_test ydb-serializable "ydb-serializable (row)" \
     --store-type row
 
 run_test ydb-serializable "ydb-serializable (column)" \
-    "${COMMON[@]}" \
+    "${TABLE_ONLY[@]}" \
     --model ydb-serializable \
     --with-opindex \
     --batch-single-ops \
@@ -161,8 +165,18 @@ run_test ydb-serializable "ydb-serializable (column)" \
     --batch-commit-probability 0.5 \
     --store-type column
 
-run_test snapshot-isolation "snapshot-isolation (row)" \
+run_test ydb-serializable "ydb-serializable topic-table (row)" \
     "${COMMON[@]}" \
+    --model ydb-serializable \
+    --workload-name topic-table \
+    --table-key-count 10 \
+    --topic-key-count 10 \
+    --topic-partition-count 30 \
+    --max-writes-per-key 1000 \
+    --store-type row
+
+run_test snapshot-isolation "snapshot-isolation (row)" \
+    "${TABLE_ONLY[@]}" \
     --model snapshot-isolation \
     --batch-single-ops \
     --batch-ops-probability 0.85 \
@@ -170,7 +184,7 @@ run_test snapshot-isolation "snapshot-isolation (row)" \
     --store-type row
 
 run_test snapshot-isolation "snapshot-isolation (column)" \
-    "${COMMON[@]}" \
+    "${TABLE_ONLY[@]}" \
     --model snapshot-isolation \
     --batch-single-ops \
     --batch-ops-probability 0.85 \
@@ -178,13 +192,13 @@ run_test snapshot-isolation "snapshot-isolation (column)" \
     --store-type column
 
 run_test read-committed "read-committed (row)" \
-    "${COMMON[@]}" \
+    "${TABLE_ONLY[@]}" \
     --model read-committed \
     --workload-name append-single-row \
     --store-type row
 
 run_test read-committed "read-committed (column)" \
-    "${COMMON[@]}" \
+    "${TABLE_ONLY[@]}" \
     --model read-committed \
     --workload-name append-single-row \
     --store-type column
